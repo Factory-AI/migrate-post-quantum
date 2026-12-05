@@ -10,7 +10,7 @@ The text from "Timetable" to "Fix step" is the wording that was measured (see th
 
 - **One pass per repository.** Each repository in scope gets its own lead and six helpers. With one session and no way to delegate, the lead works through areas A to F in order and then G, and says so in coverage.
 - **Areas outside a repository** (cloud infrastructure, corporate systems, vendors) come from the scope map in [DISCOVERY.md](DISCOVERY.md#step-1-map-the-five-areas-and-state-the-scope). Give each area in scope one more helper, with the matching guide ([INFRASTRUCTURE.md](INFRASTRUCTURE.md), [CORPORATE-SYSTEMS.md](CORPORATE-SYSTEMS.md), [VENDORS.md](VENDORS.md)) and the same instructions. Its observations go through the same merge, rating and ranking.
-- **Running the product** in area G means a local copy started for the audit. It is separate from the read-only observation of the organization's running systems, which follows the limits in [SKILL.md](SKILL.md#safety-rules).
+- **Running the product** in area G means a local copy started for the audit. It is separate from the read-only observation of the organization's running systems, which follows the limits in [SKILL.md](SKILL.md#safety-rules). A user can turn this off ("static only" or "do not build or run the product"), and then the lead skips area G and records runtime-only checks as `needs_validation`.
 - **Output.** Helpers write notes, not records. The lead writes one record per entry to `findings.json` and one unit per repository and per area to `coverage-ledger.json`, in the format of [VALIDATION-AND-REPORTING.md](INVENTORY.md#record-shape), then runs the validators and writes the reports. The "Additions" section says which field holds what.
 
 ## Timetable

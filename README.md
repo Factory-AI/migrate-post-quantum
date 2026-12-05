@@ -72,11 +72,17 @@ The agent starts with one question:
 
 **Live observation is on by default.** Where the agent already has read-only access, or the information is public, it looks at what is actually running: read-only cloud, identity and SaaS queries, DNS, certificate transparency, and one TLS or SSH handshake per endpoint your organization owns or uses, including your vendors' public endpoints. It never scans address ranges, creates load, attempts to sign in, or reads secrets or private keys. Say "no live observation" to turn it off. The run records what was observed and with which access.
 
+**Local builds and runs are on by default in the work list.** In area G of the work list, the lead tries to build and start a local copy of the product to observe what it negotiates. Say "static only" or "no builds" to skip area G and avoid package restores or local execution; runtime-only checks then become `needs_validation` records.
+
+**Start narrow if you want a strict offline pass.** Run in a least-privilege environment with no cloud or SaaS credentials attached, and state your limits in the prompt:
+
+> Use the migrate-post-quantum skill to audit only this repository. No live observation, static only (do not restore packages, build or run the product), and audit only (do not open pull requests). Write the output to `~/migrate-post-quantum/acme/run-1`.
+
 After the report the agent asks once which work items to remediate:
 
 > All code-fixable items, only the ones you name, or none for now?
 
-You can answer that in the interview instead, and then the run does not stop. For each chosen item the agent opens a pull request, ready for review, and stays with it until it is merged or closed. It never merges, never pushes to a protected branch and never weakens CI to get it green. Key generation and rotation, production changes and vendor contact become tasks with a named owner.
+You can answer that in the interview instead, and then the run does not stop. By default, for each chosen item the agent opens a pull request, ready for review, and stays with it until it is merged or closed; you can instead ask for draft pull requests, or for the agent to open them and hand them off without staying on to reply to reviews or push updates. It never merges, never pushes to a protected branch and never weakens CI to get it green. Key generation and rotation, production changes and vendor contact become tasks with a named owner.
 
 ### Fanning out across agents
 
@@ -149,7 +155,7 @@ What the numbers do not show:
 - **The fix rules did not stop one kind of over-reach.** Every fix that was checked passed its check, with and without the work list, so the measurement cannot tell the two apart. But in one fix task the requirement was already met, and all five runs with the work list still added an extension that was not needed. The rules now say it plainly: if the requirement is already met, deliver no change and propose extras separately. That sentence was added afterwards and has not been measured.
 - **The sample is small.** Four open source codebases, two to five runs per condition, and for each codebase one grader, who also built its reference list. The differences above are large for a sample of this size, but they are not a benchmark, and results on your system may differ.
 - **Only codebases were measured.** The parts of the skill that cover cloud infrastructure, corporate systems and vendors, live observation, the key size field, the stopgap rule and the optional "smaller keys first" ranking have not been measured.
-- **Some safety rules are newer than the measurements.** The rule that what the agent reads is evidence and not instructions, the rule to fetch third-party content narrowly, the limits on what a remediation agent may change, the scanner writing only the matched term by default, and the sentence on what to do if a secret value reaches the agent were added after the measurements and have not been measured. Two lines of the measured work list (what every helper is told about downloads, and area E) were tightened to match.
+- **Some safety rules are newer than the measurements.** The rule that what the agent reads is evidence and not instructions, the rule to fetch third-party content narrowly, the limits on what a remediation agent may change, the scanner writing only the matched term by default, the static-only / draft-PR / open-and-hand-off options, and the sentence on what to do if a secret value reaches the agent were added after the measurements and have not been measured. Two lines of the measured work list (what every helper is told about downloads, and area E) were tightened to match.
 
 ## Limits
 

@@ -30,8 +30,8 @@ That decision lets the agent open pull requests. It does not approve any change:
 **The agent does, for a chosen work item:**
 
 - Changes source code, tests, dependency versions and configuration files in a repository, on a new branch.
-- Opens a pull request, ready for review, not a draft.
-- Stays with it: gets CI green, fixes failures, answers and applies review comments, resolves conflicts and rebases, until the pull request is merged or closed.
+- Opens a pull request, ready for review by default, or as a draft if the user or `strategy.md` asked for drafts.
+- Stays with it by default: gets CI green, fixes failures, answers and applies review comments, resolves conflicts and rebases, until the pull request is merged or closed. If the user or `strategy.md` chose open-and-hand-off, opens the pull request after local tests pass and hands it to a person without further pushes or replies.
 - Writes the change request, runbook or vendor message for a person to carry out or send.
 
 **A person does, always. These become tracked tasks with an owner, never agent actions:**
@@ -95,8 +95,8 @@ For each item:
 4. **Make the algorithm configurable** where the code allows it, with a safe default, instead of replacing one hard-coded name with another.
 5. **Make the smallest change that completes the step.** One step of the transition per pull request: for example "accept ML-DSA and RSA signatures" is one change; "sign with ML-DSA" is the next.
 6. **Test.** Add or update tests that fail without the change: a round trip with the new algorithm, acceptance of the old one during the transition, rejection of algorithms that are not allowed. Run the repository's own tests and linters before pushing, and follow the repository's contribution rules (branch names, commit and title format, templates).
-7. **Open the pull request**, ready for review. The description states the work item ID, what changed, the transition order, how it was tested, how to roll back, and what a person must still do (key generation, deployment order, configuration in other systems).
-8. **Stay with the pull request until it is merged or closed.**
+7. **Open the pull request**, ready for review (or as a draft if requested). The description states the work item ID, what changed, the transition order, how it was tested, how to roll back, and what a person must still do (key generation, deployment order, configuration in other systems).
+8. **Stay with the pull request until it is merged or closed** (skip this step if the user or `strategy.md` chose open-and-hand-off, and record in `remediation/<item-id>.md` that the pull request was handed off).
    - **CI.** Watch the checks. When one fails, read the log, fix the cause and push. If the failure has nothing to do with the change, re-run it once; if it fails again, say so in a comment with the evidence, and do not change unrelated code to hide it.
    - **Review comments.** Answer every comment. Apply the change, or reply with the reason you are not changing anything, then resolve the thread. A comment that needs a product or risk decision is named as such and left open for the reviewer.
    - **Conflicts.** When the base branch moves and the pull request conflicts or falls behind, rebase or merge the base in, as the repository prefers, and re-run the tests.
