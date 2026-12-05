@@ -17,9 +17,9 @@ Ask the one opening question from [SKILL.md](SKILL.md#the-opening-question), unl
 1. Scope: which of the five areas to include, and anything to leave out.
 2. Which data must stay confidential for years, and for how long.
 3. Compliance drivers or deadlines: regulations, customer commitments, contract terms.
-4. Access: read-only credentials or connectors you should use beyond what is already present, and anything you should not look at live.
+4. Access: read-only credentials or connectors you should use beyond what is already present, anything you should not look at live, and whether to allow local builds and runs in area G (or stay static-only).
 5. The vendors that matter most.
-6. How remediation should be delivered: audit only, ask after the report, or open pull requests for everything code-fixable without stopping. Any conventions for those pull requests.
+6. How remediation should be delivered: audit only, ask after the report, or open pull requests for everything code-fixable without stopping; draft or ready-for-review pull requests; whether the agent stays with open pull requests to reply to reviews and push updates or opens them and hands them off. Any conventions for those pull requests.
 7. Risk tolerance: the threat profile, hybrid first or pure post-quantum where both exist, and whether dependency upgrades are welcome.
 8. How deep: the default work list, or the slower thorough path. Whether to rank smaller keys first inside a band.
 
