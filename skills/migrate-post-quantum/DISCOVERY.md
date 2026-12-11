@@ -26,11 +26,11 @@ Ask these 4 questions verbatim (or preserving their exact options, defaults, and
    - This repo plus how it's built and released (CI, code signing)
    - The whole company: cloud accounts, internal tools, vendors (needs you to give access)
 
-2. **What am I allowed to do besides reading files?** (pick any)
+2. **I only read files by default. Should I also do any of these?** (pick any, or none)
    - Why: Staying read-only avoids installing packages or touching live servers unless you want deeper checks.
-   - Nothing, read only (default/recommended)
    - Build and run the app on this machine (installs packages, finds more issues)
    - Connect to your live servers to check their encryption settings (read-only)
+   - Picking none keeps the audit read-only (default/recommended).
 
 3. **What data has to stay secret the longest, and do you have any deadlines?**
    - Why: Attackers can record encrypted traffic today and decrypt it later, so long-lived data gets fixed first.
@@ -47,7 +47,7 @@ Ask these 4 questions verbatim (or preserving their exact options, defaults, and
   - "This repo plus how it's built and released": `product` and `build_and_release` are in scope; `cloud_infrastructure`, `corporate_systems`, and `vendors` are recorded `out_of_scope`.
   - "The whole company": all five areas (`product`, `build_and_release`, `cloud_infrastructure`, `corporate_systems`, `vendors`) are in scope, using whatever access the user provides or is already present.
 - **Q2 (execution controls):**
-  - "Nothing, read only" (default): live observation is off, and local builds and runs (area G) are off (static-only).
+  - None selected (default): live observation is off, and local builds and runs (area G) are off (static-only).
   - "Build and run the app on this machine": local builds and runs (area G) are enabled.
   - "Connect to your live servers to check their encryption settings": live observation is enabled (read-only, within hard limits).
 - **Q3 (data lifetimes and compliance):** record stated lifetimes and compliance drivers/deadlines in `strategy.md`. If "not sure", take lifetimes from repository docs where available, otherwise record `unknown`. Do not record a compliance requirement the person did not state.

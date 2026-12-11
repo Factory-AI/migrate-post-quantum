@@ -126,7 +126,7 @@ These tie the list to the skill's files and add three small things. None of this
 | Who pins the key | `blast_radius` |
 | Band and reason | `severity.level`, `severity.rationale` |
 | Post-quantum or hybrid option | `migration` |
-| Verified: a helper read it at the pinned version | `verdict: "confirmed"`, `found_by` the helper; `verified_by` the lead when the gap pass opened the cited line |
+| Verified: a helper read it at the pinned version | `verdict: "confirmed"`, `found_by` the finder; `verified_by` the lead only when a different agent re-opened the cited line (omit in single-session runs where the lead found it) |
 | Unverified | `verdict: "needs_validation"` with `blockers`, a `validation_plan` and `provisional_band`, the band it would take |
 | A hybrid or post-quantum use already in place | A `confirmed` record at `informational` |
 | Excluded | No record. One line in the report's coverage section with the reason |

@@ -14,7 +14,7 @@ Written from the interview on `<date>` with `<who answered>` (or provided as a p
 
 [Default: `Product` (this repository's code, config, and dependencies) in scope; all other areas recorded `out_of_scope` unless selected in Q1 or named in a provided `strategy.md`.]
 
-## 2. Execution controls (Q2: What am I allowed to do besides reading files?)
+## 2. Execution controls (Q2: I only read files by default. Should I also do any of these?)
 
 - Live observation: `<off | on | on except these systems>` [Default: off.]
 - Local builds and runs (area G): `<off (static only) | on>` [Default: off (static only).]
