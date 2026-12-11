@@ -1,29 +1,29 @@
 # Discovery
 
-Both audit paths start here. The opening question, "Find it before you ask" and Step 1 (the five areas and the scope) apply to every run. On the default work list path, the ledger then needs only one unit per repository and one per other area, and the rest of the work follows [WORKLIST.md](WORKLIST.md). Steps 2 to 5 in full, with a unit for each system and vendor group, are for the thorough path.
+Both audit paths start here. The setup interview (or a human-provided `strategy.md`), "Find it before you ask" and Step 1 (the five areas and the scope) apply to every run. On the default work list path, the ledger then needs only one unit per repository and one per other area, and the rest of the work follows [WORKLIST.md](WORKLIST.md). Steps 2 to 5 in full, with a unit for each system and vendor group, are for the thorough path.
 
 ### Phase 1: Build the scope map and the coverage ledger
 
 The parent runs this phase. Its outputs are `run-metadata.json`, `scope-map.md` and `coverage-ledger.json`. Nothing is classified yet; the goal is a complete list of what has to be looked at.
 
-## Before Phase 1: out of the box or interview
+## Before Phase 1: setup interview
 
-Ask the one opening question from [SKILL.md](SKILL.md#the-opening-question), unless the request already answers it or nobody is there to answer.
+Before auditing, always ask the grouped setup questions below in one message and write the answers to `<output-dir>/strategy.md`.
 
-**Out of the box.** No further questions. Use the defaults in [Audit setup](SKILL.md#audit-setup) and go to Step 1.
+The only case where the interview is skipped is when a human has already provided a `strategy.md` file (for example, an organization policy reused across multiple repositories in a workstream). If no `strategy.md` is provided and no human is available to answer, stop and ask for a `strategy.md` rather than running with assumptions.
 
-**Interview.** Ask these together, in one message, and accept "skip" or silence on any of them as "use the default". Do not ask follow-up questions unless an answer cannot be acted on.
+Ask these together, in one message, and accept "skip" or silence on any individual question as "use the safe default". Do not ask follow-up questions unless an answer cannot be acted on.
 
 1. Scope: which of the five areas to include, and anything to leave out.
 2. Which data must stay confidential for years, and for how long.
 3. Compliance drivers or deadlines: regulations, customer commitments, contract terms.
-4. Access: read-only credentials or connectors you should use beyond what is already present, anything you should not look at live, and whether to allow local builds and runs in area G (or stay static-only).
+4. Access: read-only credentials or connectors you should use beyond what is already present; whether to enable live observation (off by default); and whether to allow local builds and runs in area G (off by default / static-only).
 5. The vendors that matter most.
-6. How remediation should be delivered: audit only, ask after the report, or open pull requests for everything code-fixable without stopping; draft or ready-for-review pull requests; whether the agent stays with open pull requests to reply to reviews and push updates or opens them and hands them off. Any conventions for those pull requests.
+6. How remediation should be delivered: audit only, or ask for approval after the report (the agent always stops after the report before opening any pull request); draft or ready-for-review pull requests (draft by default); whether the agent opens pull requests and hands them off after local tests pass (default) or stays with them to reply to reviews and push updates. Any conventions for those pull requests.
 7. Risk tolerance: the threat profile, hybrid first or pure post-quantum where both exist, and whether dependency upgrades are welcome.
 8. How deep: the default work list, or the slower thorough path. Whether to rank smaller keys first inside a band.
 
-Write the answers to `<output-dir>/strategy.md` from [templates/strategy.md](templates/strategy.md), record its path in `run-metadata.json`, and follow it for the rest of the run. Do not record a compliance requirement the person did not state.
+Write the answers to `<output-dir>/strategy.md` from [templates/strategy.md](templates/strategy.md), record its path and `"start": "interview"` (or `"strategy_file"` if pre-supplied) in `run-metadata.json`, and follow it for the rest of the run. Do not record a compliance requirement the person did not state.
 
 ## Find it before you ask
 
@@ -54,9 +54,9 @@ Map the organization across five areas. Every unit in the ledger belongs to exac
 | Corporate systems (`corporate_systems`) | Employee sign-in (SSO), laptops and laptop security agents, email and drive, chat, docs, issue tracking, password manager, HR systems |
 | Vendors (`vendors`) | AI and model providers, customer auth, logging and monitoring, billing, data processors |
 
-Settle whatever is missing from [Audit setup](SKILL.md#audit-setup) from the defaults or from `strategy.md`. Establish what read-only access you have by looking: which repositories you can read, which cloud profiles and tool connectors are present, whether public web search works. The only reason to stop here is having no starting point at all: no repository, no code host organization, no account and no domain.
+Settle the setup from `strategy.md` (and safe defaults for any skipped question). Establish what read-only access you have by looking: which repositories you can read, which cloud profiles and tool connectors are present, whether public web search works. Stop if no `strategy.md` is available and no human can answer, or if you have no starting point at all: no repository, no code host organization, no account and no domain.
 
-State the scope in a few short bullets, then carry on. Do not wait for a go-ahead:
+State the scope in a few short bullets, then carry on:
 
 ```text
 - Product: <what is in scope, and how I can see it>
@@ -64,7 +64,7 @@ State the scope in a few short bullets, then carry on. Do not wait for a go-ahea
 - Cloud infrastructure: <...>
 - Corporate systems: <...>
 - Vendors: <...>
-- Access: <repositories, connectors, web search; live observation on, or turned off by whom>
+- Access: <repositories, connectors, web search; live observation off by default or enabled in strategy.md; area G static-only by default or enabled in strategy.md>
 - Left out: <areas or systems out of scope, and why>
 ```
 
@@ -150,7 +150,7 @@ Keep it under about 1,500 words. It is given to every unit agent, so it must be 
 6. Ecosystems.
 7. Keys and roots that discovery already shows several systems trust (a private certificate authority, the SSO signing key, a release signing key). Unit agents use this list for blast radius.
 8. What is out of scope and why.
-9. The threat profile, the access you have, and whether live observation is on or was turned off.
+9. The threat profile, the access you have, and whether live observation and local builds (area G) are off (default) or enabled.
 10. Gaps from prior runs that this run takes on.
 
 ## Step 4: Seed `coverage-ledger.json`
@@ -228,4 +228,4 @@ node <skill-dir>/validate-coverage-ledger.cjs <output-dir>/coverage-ledger.json
 
 The validator fails a ledger that has no unit for one of the five areas. Fix every error before assigning work. Then tell the human the unit list with counts per area and per kind, and name anything you could not enumerate. This is the last cheap moment to correct the scope.
 
-Do not wait for an answer. If discovery found repositories, systems or vendors beyond what you stated in Step 1, add them when they belong to the organization and the strategy does not exclude them, and say that you did. A person who wants a narrower run can say so at any time; units not yet started are then marked `out_of_scope`.
+Carry on into Phase 2. If discovery found repositories, systems or vendors beyond what you stated in Step 1, add them when they belong to the organization and the strategy does not exclude them, and say that you did. A person who wants a narrower run can say so at any time; units not yet started are then marked `out_of_scope`.

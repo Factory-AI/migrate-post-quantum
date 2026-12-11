@@ -1,6 +1,6 @@
 # Strategy: `<organization>`
 
-Written from the interview on `<date>` with `<who answered>`. The run follows this file. Anything left blank uses the default named in brackets.
+Written from the interview on `<date>` with `<who answered>` (or provided as a policy file). The run follows this file. Anything left blank uses the safe default named in brackets.
 
 ## Scope
 
@@ -29,8 +29,8 @@ Written from the interview on `<date>` with `<who answered>`. The run follows th
 ## Access
 
 - Read-only credentials and connectors the agent may use: `<names, never secrets>` [Default: whatever is already present in the environment.]
-- Live observation: `<on | off | off for these systems>` [Default: on.]
-- Local builds and runs (area G): `<on | off (static only)>` [Default: on.]
+- Live observation: `<off | on | on except these systems>` [Default: off.]
+- Local builds and runs (area G): `<off (static only) | on>` [Default: off (static only).]
 
 ## Vendors that matter most
 
@@ -38,9 +38,9 @@ Written from the interview on `<date>` with `<who answered>`. The run follows th
 
 ## Remediation
 
-- Delivery: `<audit only | ask after the report | open pull requests for everything code-fixable without stopping>` [Default: ask after the report.]
-- Pull request mode: `<ready for review | draft>` [Default: ready for review.]
-- Pull request follow-up: `<stay until merged or closed | open and hand off>` [Default: stay until merged or closed.]
+- Delivery: `<audit only | ask after the report>` [Default: ask after the report. The agent always stops after the report before opening any pull request.]
+- Pull request mode: `<draft | ready for review>` [Default: draft.]
+- Pull request follow-up: `<open and hand off | stay until merged or closed>` [Default: open and hand off.]
 - Repository conventions the pull requests must follow: `<reviewers, branch naming, anything not in the repository's own contribution guide>`
 - Tracker for human tasks: `<name, or "list them in the plan only">` [Default: the plan only.]
 
