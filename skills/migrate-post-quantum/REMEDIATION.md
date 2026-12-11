@@ -13,7 +13,7 @@ Which work items should I remediate?
 3. None for now
 ```
 
-"Code-fixable" means the work item's delivery is a pull request and no blocker in the plan still stands.
+"Code-fixable" means the work item's delivery is a pull request and no blocker in the plan still stands. If any of those items require dependency or runtime upgrades (especially major versions), ask whether to include those upgrades at this point when the human picks which items to remediate, rather than asking up front.
 
 Always stop after the report for explicit human approval of which work items to remediate (unless `strategy.md` chose `audit_only`, in which case the run ends after the report). Record the decision in `run-metadata.json`:
 

@@ -8,22 +8,62 @@ The parent runs this phase. Its outputs are `run-metadata.json`, `scope-map.md` 
 
 ## Before Phase 1: setup interview
 
-Before auditing, always ask the grouped setup questions below in one message and write the answers to `<output-dir>/strategy.md`.
+Before auditing, always ask the 4 setup questions below together in one message (one question card) and write the answers to `<output-dir>/strategy.md`.
 
 The only case where the interview is skipped is when a human has already provided a `strategy.md` file (for example, an organization policy reused across multiple repositories in a workstream). If no `strategy.md` is provided and no human is available to answer, stop and ask for a `strategy.md` rather than running with assumptions.
 
-Ask these together, in one message, and accept "skip" or silence on any individual question as "use the safe default". Do not ask follow-up questions unless an answer cannot be acted on.
+**Interview rules:**
+- Ask in plain language. Never use internal names (such as area letters like "area G", profile names like "accelerated" or "harvest-first", "work list", or "band") in questions to the user.
+- Give one sentence on why each question matters.
+- Keep it to these 4 questions so they fit in one question card, and do not reference tables or files the user hasn't seen.
+- Accept "skip", "not sure", or silence on any individual question as "use the safe default". Do not ask follow-up questions unless an answer cannot be acted on.
 
-1. Scope: which of the five areas to include, and anything to leave out.
-2. Which data must stay confidential for years, and for how long.
-3. Compliance drivers or deadlines: regulations, customer commitments, contract terms.
-4. Access: read-only credentials or connectors you should use beyond what is already present; whether to enable live observation (off by default); and whether to allow local builds and runs in area G (off by default / static-only).
-5. The vendors that matter most.
-6. How remediation should be delivered: audit only, or ask for approval after the report (the agent always stops after the report before opening any pull request); draft or ready-for-review pull requests (draft by default); whether the agent opens pull requests and hands them off after local tests pass (default) or stays with them to reply to reviews and push updates. Any conventions for those pull requests.
-7. Risk tolerance: the threat profile, hybrid first or pure post-quantum where both exist, and whether dependency upgrades are welcome.
-8. How deep: the default work list, or the slower thorough path. Whether to rank smaller keys first inside a band.
+Ask these 4 questions verbatim (or preserving their exact options, defaults, and one-sentence reasons):
 
-Write the answers to `<output-dir>/strategy.md` from [templates/strategy.md](templates/strategy.md), record its path and `"start": "interview"` (or `"strategy_file"` if pre-supplied) in `run-metadata.json`, and follow it for the rest of the run. Do not record a compliance requirement the person did not state.
+1. **What should I check?**
+   - Why: Deciding what to include up front keeps the audit focused on what you own and have access to.
+   - Just this repo's code and config (default/recommended)
+   - This repo plus how it's built and released (CI, code signing)
+   - The whole company: cloud accounts, internal tools, vendors (needs you to give access)
+
+2. **What am I allowed to do besides reading files?** (pick any)
+   - Why: Staying read-only avoids installing packages or touching live servers unless you want deeper checks.
+   - Nothing, read only (default/recommended)
+   - Build and run the app on this machine (installs packages, finds more issues)
+   - Connect to your live servers to check their encryption settings (read-only)
+
+3. **What data has to stay secret the longest, and do you have any deadlines?**
+   - Why: Attackers can record encrypted traffic today and decrypt it later, so long-lived data gets fixed first.
+   - Examples: "customer health records, 10+ years", "federal contract requires migration by 2027". "Not sure" is fine (default).
+
+4. **What happens after the report?**
+   - Why: You always review the findings first; this just sets whether I stop at the report or prepare pull requests when you approve fixes.
+   - I show you the findings, you pick what to fix, and I open draft pull requests your team takes over (default/recommended)
+   - Report only, no code changes
+
+**How answers map to internal settings:**
+- **Q1 (scope across the five areas):**
+  - "Just this repo's code and config" (default): `product` (this repository and its dependencies) is in scope; `build_and_release`, `cloud_infrastructure`, `corporate_systems`, and `vendors` are recorded `out_of_scope` in the ledger.
+  - "This repo plus how it's built and released": `product` and `build_and_release` are in scope; `cloud_infrastructure`, `corporate_systems`, and `vendors` are recorded `out_of_scope`.
+  - "The whole company": all five areas (`product`, `build_and_release`, `cloud_infrastructure`, `corporate_systems`, `vendors`) are in scope, using whatever access the user provides or is already present.
+- **Q2 (execution controls):**
+  - "Nothing, read only" (default): live observation is off, and local builds and runs (area G) are off (static-only).
+  - "Build and run the app on this machine": local builds and runs (area G) are enabled.
+  - "Connect to your live servers to check their encryption settings": live observation is enabled (read-only, within hard limits).
+- **Q3 (data lifetimes and compliance):** record stated lifetimes and compliance drivers/deadlines in `strategy.md`. If "not sure", take lifetimes from repository docs where available, otherwise record `unknown`. Do not record a compliance requirement the person did not state.
+- **Q4 (remediation delivery):**
+  - "I show you the findings, you pick what to fix, and I open draft pull requests your team takes over" (default): `ask_after_report`, with `draft` pull requests and `open and hand off` follow-up.
+  - "Report only, no code changes": `audit_only`.
+
+**Fixed defaults (do not ask up front; record in `strategy.md` and explain in the report):**
+- **Threat profile and ranking:** use `accelerated` and `default` in-band ranking; state this in the report.
+- **Hybrid vs. pure post-quantum:** always hybrid first (add the new algorithm alongside the existing one).
+- **Audit depth:** standard `worklist` path unless the user's prompt explicitly asks for "thorough", "deep", or "exhaustive".
+- **Vendors:** list any vendors found and draft questionnaires; do not ask up front.
+- **Dependency upgrades:** ask when the user picks fixes after the report, not up front.
+- **Pull request mode:** `draft` and `open and hand off` stay the default; a user can still request ready-for-review pull requests or staying with open pull requests in free text or a provided `strategy.md`.
+
+Write the answers and fixed defaults to `<output-dir>/strategy.md` from [templates/strategy.md](templates/strategy.md), record its path and `"start": "interview"` (or `"strategy_file"` if pre-supplied) in `run-metadata.json`, and follow it for the rest of the run.
 
 ## Find it before you ask
 

@@ -61,7 +61,7 @@ Run an audit:
 
 > Use the migrate-post-quantum skill to audit this repository, the infrastructure in `infra/`, our vendors and our dependencies. Write the output to `~/migrate-post-quantum/acme/run-1`.
 
-Before auditing, the agent always asks a short set of grouped setup questions in one message (scope, long-lived confidential data, compliance drivers, access, vendors that matter, remediation options, risk tolerance and depth) and writes the answers to `strategy.md`. Any question you skip uses the safe default. The only case where the interview is skipped is when you already provide a `strategy.md` file (for example, an organization policy reused across repositories). If no `strategy.md` is provided and no human is available to answer, the agent stops and asks for a `strategy.md`.
+Before auditing, the agent always asks 4 plain-English setup questions in one message (what to check, what it is allowed to do besides reading files, what data has to stay secret the longest and any deadlines, and what happens after the report) and writes the answers to `strategy.md`. Any question you skip uses the safe default. The only case where the interview is skipped is when you already provide a `strategy.md` file (for example, an organization policy reused across repositories). If no `strategy.md` is provided and no human is available to answer, the agent stops and asks for a `strategy.md`.
 
 **Thorough mode is opt-in.** Say "thorough", "deep" or "exhaustive" and the agent runs the phased audit instead: a unit for each repository, system area and vendor group, a coverage critic, and independent verifiers. It reads more and costs more, and it can also record symmetric and hash uses that need review.
 
@@ -77,7 +77,7 @@ After the report the agent always stops and asks once for explicit approval of w
 
 > All code-fixable items, only the ones you name, or none for now?
 
-By default, for each chosen item the agent opens a draft pull request after local tests pass and hands it off without ongoing pushes or replies; in the interview or `strategy.md`, you can opt in to ready-for-review pull requests or having the agent stay with them until merged or closed. It never merges, never pushes to a protected branch and never weakens CI to get it green. Key generation and rotation, production changes and vendor contact become tasks with a named owner.
+By default, for each chosen item the agent opens a draft pull request after local tests pass and hands it off without ongoing pushes or replies; in free text or `strategy.md`, you can opt in to ready-for-review pull requests or having the agent stay with them until merged or closed. It never merges, never pushes to a protected branch and never weakens CI to get it green. Key generation and rotation, production changes and vendor contact become tasks with a named owner.
 
 ### Fanning out across agents
 
@@ -89,7 +89,7 @@ In thorough mode the orchestrator instead assigns one agent per unit: each repos
 
 | Step | What happens |
 |---|---|
-| Setup interview | Grouped setup questions written to `strategy.md` (skipped only if a human-provided `strategy.md` exists) |
+| Setup interview | 4 plain-English setup questions written to `strategy.md` (skipped only if a human-provided `strategy.md` exists) |
 | Scope | Map the five areas and state the scope and the access found |
 | Work list | Per codebase: six helpers read fixed areas and write short notes; the lead runs area G and live observation only when enabled in `strategy.md` |
 | Merge, rate, rank | One record per distinct fact, listing every place. Three bands, with `high` kept small. Ranked by fixed rules |

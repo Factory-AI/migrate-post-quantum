@@ -41,7 +41,7 @@ If a request could mean more than one mode, pick the one the words fit best and 
 
 ### Setup interview
 
-Before auditing, always ask the grouped setup questions from [DISCOVERY.md](DISCOVERY.md#before-phase-1-setup-interview) in one message and write the answers to `<output-dir>/strategy.md`.
+Before auditing, always ask the 4 plain-language setup questions from [DISCOVERY.md](DISCOVERY.md#before-phase-1-setup-interview) together in one message (one question card) and write the answers to `<output-dir>/strategy.md`. Follow the interview rules there: use plain language only, never expose internal names (area letters, profile names, "work list", "band") in user-facing questions, give one sentence on why each question matters, and never reference tables or files the user hasn't seen.
 
 The only case where the interview is skipped is when a human has already provided a `strategy.md` file (for example, an organization policy reused across multiple repositories in a workstream).
 
@@ -90,16 +90,16 @@ Settle these before you start from `strategy.md` (written from the interview, or
 
 - **Skill directory**: the absolute directory that contains this file. The scripts are run from it.
 - **Start**: `interview` or `strategy_file`, and the path of `strategy.md`.
-- **Scope**: what to audit in each of the five areas of [DISCOVERY.md](DISCOVERY.md#step-1-map-the-five-areas-and-state-the-scope): product, build and release, cloud infrastructure, corporate systems and vendors. Default if skipped in the interview: everything you can reach. An area that is left out or cannot be reached is recorded with the reason; it is not dropped.
+- **Scope**: what to audit in each of the five areas of [DISCOVERY.md](DISCOVERY.md#step-1-map-the-five-areas-and-state-the-scope): product, build and release, cloud infrastructure, corporate systems and vendors. Default if skipped in the interview: `product` (this repository's code, config and dependencies), with the remaining areas recorded `out_of_scope` in the ledger. An area that is left out or cannot be reached is recorded with the reason; it is not dropped.
 - **Access**: what read-only access you have for this run: repositories, cloud and tool connectors, public web search. Find this out by looking, not by asking. An area you cannot see can still be audited from documents, and its records then say so.
 - **Stating the scope**: after the interview (or reading `strategy.md`), state the scope and the access in a few short bullets, then carry on. Stop if no `strategy.md` is provided and no human is available to answer, or if you have no starting point at all: no repository, no organization, no account and no domain.
 - **Output directory**: a new directory outside the audited repositories. Default `~/migrate-post-quantum/<organization-or-repo>/run-<N>`, with `<N>` the next unused integer.
 - **Path**: `worklist` (default) or `thorough`. For a thorough run only, a **profile**: `quick`, `standard` or `deep`. See below.
 - **Ranking**: `default`, or `smaller_keys_first` when the strategy asks for it. See [ALGORITHMS.md](ALGORITHMS.md#rank).
 - **Threat profile**: `accelerated` (default) or `harvest-first`. See [ALGORITHMS.md](ALGORITHMS.md#threat-profiles).
-- **Live observation**: off by default; enabled only if the user explicitly turns it on in Q4 or `strategy.md`.
-- **Local builds and runs**: off by default (static-only) in area G of the work list; enabled only if the user explicitly turns it on in Q4 or `strategy.md`. When off, skip package restores and local execution, and record runtime-only checks as `needs_validation`.
-- **Remediation decision**: `ask_after_report` (mandatory human gate after the report; `strategy.md` sets `audit_only` or `ask_after_report`, plus draft vs. ready-for-review pull requests and whether the agent hands off by default or stays with open pull requests).
+- **Live observation**: off by default; enabled only if the user explicitly turns it on in Q2 of the interview or `strategy.md`.
+- **Local builds and runs**: off by default (static-only) in area G of the work list; enabled only if the user explicitly turns it on in Q2 of the interview or `strategy.md`. When off, skip package restores and local execution, and record runtime-only checks as `needs_validation`.
+- **Remediation decision**: `ask_after_report` (mandatory human gate after the report; Q4 or `strategy.md` sets `audit_only` or `ask_after_report`, with `draft` pull requests and `open and hand off` as fixed defaults unless overridden in free text or `strategy.md`).
 - **Prior runs**: paths of earlier output directories for the same scope.
 - **Budget**: optional maximum number of agent invocations.
 
