@@ -225,3 +225,129 @@ test('points at corporate systems: mail signing, disk encryption and device mana
   assert.ok(patternsAt(result, 'mdm/profile.yaml').includes('corporate-systems'));
   assert.deepEqual(patternsAt(result, 'notes.md'), []);
 });
+
+test('finds legacy ciphers in any case, JCA and platform names, encoded keys and TLS settings', () => {
+  const filler = 'A'.repeat(300);
+  const root = tree({
+    'Legacy.java': 'Cipher.getInstance("DESede/CBC/PKCS5Padding");\nSignature.getInstance("SHA256withRSA");\nKeyPairGenerator.getInstance("EC");\n',
+    'rc4.go': 'c, _ := rc4.NewCipher(k)\n',
+    'EcdhEs.java': 'class EcdhEsCekManagementProviderFactory {}\n',
+    'Sign.swift': 'let key = P256.Signing.PrivateKey()\n',
+    'key.js': `const k = 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASC${filler}';\n`,
+    'ssh.yaml': `host_key: AAAAB3NzaC1yc2EAAAADAQABAAABAQ${filler}\n`,
+    'verify.js': 'const PUB = `-----BEGIN PUBLIC KEY-----\n',
+    'release.asc': '-----BEGIN PGP SIGNATURE-----\n',
+    'oid.py': 'EC_PUBLIC_KEY = "1.2.840.10045.2.1"\n',
+    'application.properties': 'quarkus.http.ssl.cipher-suites=TLS_AES_128_GCM_SHA256\n',
+    'Mail.java': 'props.put("mail.smtp.starttls.enable", "true");\n',
+    'store.bcfks': Buffer.from([0, 1, 2, 3]),
+  });
+  const result = scan(root);
+  const at = (file, line) => result.candidates.filter((c) => c.file === file && c.line === line).map((c) => c.pattern);
+  assert.ok(at('Legacy.java', 1).includes('symmetric-hash-review'));
+  assert.ok(at('Legacy.java', 2).includes('rsa'));
+  assert.ok(at('Legacy.java', 3).includes('ecdsa'));
+  assert.ok(at('rc4.go', 1).includes('symmetric-hash-review'));
+  assert.ok(at('EcdhEs.java', 1).includes('ecdh'));
+  assert.ok(at('Sign.swift', 1).includes('ecdsa'));
+  assert.ok(at('key.js', 1).includes('encoded-key'));
+  assert.ok(at('ssh.yaml', 1).includes('encoded-key'));
+  assert.ok(at('verify.js', 1).includes('certificates'));
+  assert.ok(at('release.asc', 1).includes('code-signing'));
+  assert.ok(at('oid.py', 1).includes('algorithm-oid'));
+  assert.ok(at('application.properties', 1).includes('tls-config'));
+  assert.ok(at('Mail.java', 1).includes('tls-config'));
+  assert.deepEqual(patternsAt(result, 'store.bcfks'), ['key-or-certificate-file']);
+  assert.ok(result.stats.secret_files_not_opened.includes('store.bcfks'));
+  assert.ok(!JSON.stringify(result).includes(filler));
+});
+
+test('treats a PGP private key block as private key material', () => {
+  const filler = 'B'.repeat(56);
+  const root = tree({ 'keys.asc': `-----BEGIN PGP PRIVATE KEY BLOCK-----\n\n${filler}\n-----END PGP PRIVATE KEY BLOCK-----\nRSA after the block\n` });
+  for (const result of [scan(root), scan(root, { lineExcerpts: true })]) {
+    assert.ok(!JSON.stringify(result).includes(filler));
+    assert.deepEqual(result.candidates.filter((c) => c.line === 1).map((c) => c.pattern), ['private-key-material']);
+    assert.ok(result.candidates.some((c) => c.line === 5 && c.pattern === 'rsa'));
+  }
+});
+
+test('finds public-key and TLS use by language: Java, Python, Go, JS, C#, C, PHP and config files', () => {
+  const cases = [
+    ['META-INF/services/Factory', 'org.example.crypto.RS256SignatureProviderFactory', 'rsa'],
+    ['EcPub.java', 'ECPublicKey pub = (ECPublicKey) pair.getPublic();', 'ecdsa'],
+    ['DsaPub.java', 'DSAPublicKey k = (DSAPublicKey) f.generatePublic(spec);', 'dsa'],
+    ['DhSpec.java', 'DHParameterSpec spec = new DHParameterSpec(p, g);', 'dh'],
+    ['Nimbus.java', 'ECKey jwk = new ECKeyGenerator(Curve.P_256).generate();', 'ecdsa'],
+    ['Ks.java', 'KeyStore ks = KeyStore.getInstance(type);', 'crypto-api'],
+    ['Imp.java', 'import javax.net.ssl.*;', 'crypto-api'],
+    ['Kmf.java', 'KeyManagerFactory kmf = KeyManagerFactory.getInstance(alg);', 'tls-config'],
+    ['Kp.java', 'KeyPair pair = generator.genKeyPair();', 'crypto-api'],
+    ['SigAlg.java', 'String alg = client.getAttribute(SIGNATURE_ALGORITHM);', 'crypto-api'],
+    ['Verify.java', 'if (!verifySignature(token)) return;', 'token-signing'],
+    ['Dpop.java', 'if (config.isUseDPoP()) {', 'token-signing'],
+    ['Ocsp.java', 'abstract static class OCSPChecker {', 'certificates'],
+    ['DbOpt.java', 'Option<String> DB_TLS_MODE = option("db-tls-mode");', 'tls-config'],
+    ['Conf.java', 'private void configureTls(WebClientOptions options) {', 'tls-config'],
+    ['Kex.java', 'public final class HybridKeyExchange {', 'tls-config'],
+    ['Oid.java', 'if (id.equals(X9ObjectIdentifiers.id_ecPublicKey)) {', 'ecdsa'],
+    ['kafka.properties', 'ssl.cipher.suites=${SUITES}', 'tls-config'],
+    ['dsa_gen.py', 'key = dsa.generate_private_key(key_size=2048)', 'dsa'],
+    ['dh_gen.py', 'params = dh.generate_parameters(generator=2, key_size=2048)', 'dh'],
+    ['load.py', 'key = serialization.load_pem_private_key(data, password=None)', 'crypto-api'],
+    ['ecc.py', 'key = ECC.import_key(blob)', 'ecdsa'],
+    ['sig.py', 'signer = pkcs1_15.new(key)', 'rsa'],
+    ['tlsctx.py', 'ctx = ssl.create_default_context()', 'tls-config'],
+    ['db.py', 'conn = psycopg2.connect(dsn, sslmode="verify-full")', 'tls-config'],
+    ['jwt.go', 'token := jwt.NewWithClaims(jwt.SigningMethodES256, claims)', 'ecdsa'],
+    ['curves.go', 'curves := []tls.CurveID{tls.CurveP384}', 'ecdh'],
+    ['ver.go', 'v := tls.VersionTLS13', 'tls-config'],
+    ['ssh.go', 'signer, err := ssh.ParsePrivateKey(pemBytes)', 'crypto-api'],
+    ['keys.js', 'const k = crypto.createPrivateKey(pem);', 'crypto-api'],
+    ['jose.ts', 'const key = await importSPKI(spki, alg);', 'crypto-api'],
+    ['jwks.json', '{"keys":[{"kty":"OKP","use":"sig"}]}', 'eddsa'],
+    ['Dsa.cs', 'var dsa = new DSACryptoServiceProvider();', 'dsa'],
+    ['Ssl.cs', 'ssl.AuthenticateAsClient(host, null, SslProtocols.Tls12, true);', 'tls-config'],
+    ['Imp.cs', 'key.ImportSubjectPublicKeyInfo(der, out _);', 'crypto-api'],
+    ['ec.c', 'ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_EC, NULL);', 'ecdsa'],
+    ['dh.c', 'DH *dh = DH_new();', 'dh'],
+    ['ctx.c', 'SSL_CTX_set_cipher_list(ctx, list);', 'tls-config'],
+    ['box.c', 'crypto_box_keypair(pk, sk);', 'crypto-api'],
+    ['oid.c', 'static const char oid[] = "2a864886f70d010101";', 'algorithm-oid'],
+    ['ec.php', 'use phpseclib3\\Crypt\\EC;', 'crypto-api'],
+    ['dr.yaml', 'minProtocolVersion: TLSV1_2', 'tls-config'],
+    ['haproxy.cfg', 'ssl-default-bind-ciphers PROFILE=SYSTEM', 'tls-config'],
+    ['jdbc.properties', 'url=jdbc:mysql://db/app?useSSL=true', 'tls-config'],
+    ['sshd_config', 'TrustedUserCAKeys /etc/ssh/user_ca', 'ssh-config'],
+    ['req.cnf', 'default_bits = 2048', 'certificates'],
+    ['tls.yaml', 'type: kubernetes.io/tls', 'certificates'],
+    ['dh.txt', '-----BEGIN DH PARAMETERS-----', 'certificates'],
+    ['package.json', '"publishConfig": { "access": "public" },', 'release-and-identity'],
+  ];
+  const quiet = ['const atlas = loadAtlas(); // Atlassian', 'text.split(lines); // CRLF', 'Part PS2560 and MRS256', 'Launch an EC2 instance', 'mydsa = load(); desc = "dhcp_new"'];
+  const root = tree({
+    ...Object.fromEntries(cases.map(([file, line]) => [file, `${line}\n`])),
+    'quiet.txt': `${quiet.join('\n')}\n`,
+    'mq.kdb': Buffer.from([0, 1]),
+    'signer.p8': Buffer.from([0, 1]),
+    'chain.p7b': Buffer.from([0, 1]),
+  });
+  const result = scan(root);
+  for (const [file, , pattern] of cases) assert.ok(patternsAt(result, file).includes(pattern), `${file}: expected ${pattern}`);
+  assert.deepEqual(patternsAt(result, 'quiet.txt'), []);
+  for (const file of ['mq.kdb', 'signer.p8', 'chain.p7b']) assert.deepEqual(patternsAt(result, file), ['key-or-certificate-file']);
+  assert.ok(result.stats.secret_files_not_opened.includes('mq.kdb'));
+  assert.ok(result.stats.secret_files_not_opened.includes('signer.p8'));
+});
+
+test('reads .NET project files and more Java, Go, npm and Python manifests for crypto libraries', () => {
+  const root = tree({
+    'App.csproj': '<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="7.0.0" />\n<PackageReference Include="Serilog" Version="3.0.0" />\n',
+    'pom.xml': '<artifactId>jose4j</artifactId>\n',
+    'go.mod': 'require github.com/dgrijalva/jwt-go v3.2.0+incompatible\n',
+    'package.json': '{ "dependencies": { "node-jose": "^2.2.0" } }\n',
+    'requirements.txt': 'jwcrypto==1.5.0\n',
+  });
+  const libs = scan(root).candidates.filter((c) => c.pattern === 'crypto-library').map((c) => `${c.ecosystem}:${c.library}`).sort();
+  assert.deepEqual(libs, ['go:github.com/dgrijalva/jwt-go', 'maven:jose4j', 'npm:node-jose', 'nuget:System.IdentityModel.Tokens.Jwt', 'pypi:jwcrypto']);
+});

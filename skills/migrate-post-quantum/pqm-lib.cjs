@@ -7,7 +7,7 @@ const fs = require('fs');
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const FINGERPRINT = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$/;
 const AGENT_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
-const PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/;
+const PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----/;
 
 function readJson(file) {
   const stat = fs.statSync(file);

@@ -193,7 +193,7 @@ Shor's algorithm does not apply to symmetric ciphers and hash functions. Grover'
 
 Symmetric cryptography and hashing are off the topic of a default (work list) run: they are not recorded there, and the report says so in one line. Record them only in a thorough run, or when the request asks for them. Then record as `symmetric_review`, at `low` or `medium` by what is protected and for how long:
 
-- Symmetric keys shorter than 128 bits, and DES, 3DES and RC4 anywhere. These are weak for classical reasons and belong in the report.
+- Symmetric keys shorter than 128 bits, and DES, 3DES, RC4 and Blowfish anywhere. These are weak for classical reasons and belong in the report.
 - MD5 or SHA-1 used for signatures, certificates, integrity of untrusted data or password storage.
 - AES-128 or other 128-bit keys protecting `long`-lifetime data, when the organization's policy asks for 256-bit keys. If there is no such policy, mention it once in the report instead of recording every use.
 

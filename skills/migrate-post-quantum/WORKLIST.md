@@ -131,7 +131,7 @@ These tie the list to the skill's files and add three small things. None of this
 | A hybrid or post-quantum use already in place | A `confirmed` record at `informational` |
 | Excluded | No record. One line in the report's coverage section with the reason |
 
-Symmetric cryptography, hashing, tests and fixtures are not records in a work list run. If the brief asks for them, use the thorough mode.
+Symmetric cryptography, hashing, tests and fixtures are not records in a work list run. If the brief asks for symmetric and hash review, record what [ALGORITHMS.md](ALGORITHMS.md#symmetric-and-hash-strength) lists as `symmetric_review` from the scanner's `symmetric-hash-review` candidates; for a full symmetric inventory, use the thorough mode.
 
 Each record still carries its evidence label (`live`, `code` or `stated`). What area G saw on a local copy is an observation with `"live": false`: it shows what the code does, not what the organization's deployment does.
 

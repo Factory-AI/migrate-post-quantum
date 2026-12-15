@@ -40,6 +40,7 @@ Written from the interview on `<date>` with `<who answered>` (or provided as a p
 - Threat profile: `accelerated`
 - Ranking: `default` (`smaller_keys_first` only breaks ties inside a severity band)
 - Hybrid or pure post-quantum where both are possible: `hybrid first`
+- Symmetric and hash review (DES, 3DES, RC4, Blowfish, MD5 or SHA-1 in signatures): `off` (`on` records them as `symmetric_review` in a work list run; not measured)
 - Audit path: `work list` (about 35 minutes per codebase; `thorough: quick, standard or deep` only if explicitly requested in the prompt or here)
 - Vendors that matter most: `ranked by the audit from what it finds` (agent lists vendors found and drafts questionnaires)
 - Pull request mode: `draft`
