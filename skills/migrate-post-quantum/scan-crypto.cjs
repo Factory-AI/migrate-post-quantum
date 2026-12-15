@@ -30,11 +30,11 @@ const { parseArgs } = require('./pqm-lib.cjs');
 
 const config = require('./crypto-patterns.json');
 
-const PRIVATE_KEY_BEGIN = /-----BEGIN ([A-Z0-9 ]+ )?PRIVATE KEY-----/;
-const PRIVATE_KEY_END = /-----END ([A-Z0-9 ]+ )?PRIVATE KEY-----/;
+const PRIVATE_KEY_BEGIN = /-----BEGIN ([A-Z0-9 ]+ )?PRIVATE KEY( BLOCK)?-----/;
+const PRIVATE_KEY_END = /-----END ([A-Z0-9 ]+ )?PRIVATE KEY( BLOCK)?-----/;
 const LONG_TOKEN = /[A-Za-z0-9+/_=-]{40,}/g;
 const EXCERPT_LENGTH = 200;
-const UNOPENED_KEY_FILE = /(\.(key|p12|pfx|jks|keystore)|(^|\/)id_(rsa|dsa|ecdsa|ed25519))$/;
+const UNOPENED_KEY_FILE = /(\.(key|p8|pk8|p12|pfx|jks|keystore|bcfks|jceks|pkcs12|ppk|kdb|sth|kbx|gpg)|(^|\/)id_(rsa|dsa|ecdsa|ed25519))$/;
 const SECRET_FILE = /(^|\/)(\.env(\.[^/]*)?|\.npmrc|\.netrc|\.pypirc|\.htpasswd|[^/]*\.tfvars(\.json)?|[^/]*\.tfstate(\.backup)?|credentials(\.json)?|secrets?\.(ya?ml|json|env|toml|xml))$/;
 const SECRET_NAME = '[A-Za-z0-9_.-]*(?:secret|token|passw(?:or)?d|passphrase|pwd|api[_-]?key|signing[_-]?key|cert[_-]?key|account[_-]?key|shared[_-]?access[_-]?key|credential|private[_-]?key)[A-Za-z0-9_.-]*';
 const QUOTED_SECRET = new RegExp(`(${SECRET_NAME}["']?\\s*[:=]\\s*)(["'])[^"']{4,}\\2`, 'gi');
@@ -42,7 +42,7 @@ const XML_KEY_VALUE_SECRET = new RegExp(`(<[^>]*\\b(?:key|name)\\s*=\\s*(["'])${
 const XML_VALUE_KEY_SECRET = new RegExp(`(<[^>]*\\bvalue\\s*=\\s*)(["'])[^"']{4,}\\2([^>]*\\b(?:key|name)\\s*=\\s*(["'])${SECRET_NAME}\\4)`, 'gi');
 const BARE_SECRET = new RegExp(`(${SECRET_NAME}\\s*[:=]\\s*)[^\\s"',;]{4,}`, 'gi');
 const CONFIG_FILE = /\.(env|ini|ya?ml|toml|properties|conf|cfg|config|xml|json|sh|bash|zsh)$|(^|\/)Dockerfile[^/]*$/;
-const KEY_FILE = /(\.(pem|key|crt|cer|der|p12|pfx|jks|keystore|pub)|(^|\/)id_(rsa|dsa|ecdsa|ed25519))$/;
+const KEY_FILE = /(\.(pem|key|crt|cer|der|csr|p7[bc]|p8|pk8|p12|pfx|jks|keystore|pub|bcfks|jceks|pkcs12|ppk|truststore|kdb|kbx|gpg)|(^|\/)id_(rsa|dsa|ecdsa|ed25519))$/;
 
 const compiled = config.patterns.map((pattern) => ({ ...pattern, re: new RegExp(pattern.regex) }));
 

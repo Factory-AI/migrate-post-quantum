@@ -78,6 +78,7 @@ test('checks each evidence kind', () => {
 test('refuses private key material and self-verification', () => {
   const leaked = confirmed({ description: '-----BEGIN EC PRIVATE KEY-----\nabc' });
   assert.ok(has(validateFindings([leaked]), 'private key material'));
+  assert.ok(has(validateFindings([confirmed({ description: '-----BEGIN PGP PRIVATE KEY BLOCK-----\nabc' })]), 'private key material'));
   assert.ok(has(validateFindings([confirmed({ verified_by: 'agent-repo-api' })]), 'different agent'));
   assert.ok(has(validateFindings([confirmed({ remediation_status: 'remediated' })]), 'needs "remediation_evidence"'));
 });
