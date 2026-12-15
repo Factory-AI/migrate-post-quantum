@@ -322,7 +322,7 @@ test('finds public-key and TLS use by language: Java, Python, Go, JS, C#, C, PHP
     ['req.cnf', 'default_bits = 2048', 'certificates'],
     ['tls.yaml', 'type: kubernetes.io/tls', 'certificates'],
     ['dh.txt', '-----BEGIN DH PARAMETERS-----', 'certificates'],
-    ['package.json', '"publishConfig": { "access": "public" },', 'release-and-identity'],
+    ['package.json', '"publishConfig": { "provenance": true },', 'release-and-identity'],
   ];
   const quiet = ['const atlas = loadAtlas(); // Atlassian', 'text.split(lines); // CRLF', 'Part PS2560 and MRS256', 'Launch an EC2 instance', 'mydsa = load(); desc = "dhcp_new"'];
   const root = tree({
