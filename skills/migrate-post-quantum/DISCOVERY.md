@@ -242,7 +242,7 @@ All five areas need at least one unit. For an area that is not audited, add one 
 ```
 
 - `starting_points`: paths, resource names or vendor names where the unit agent begins.
-- `companions`: the companion files whose "When to use this file" matches what discovery found. Repository units always get `CODEBASES.md`. Select a companion because discovery found its subject, not because a word appears.
+- `companions`: the companion files whose "When to use this file" matches what discovery found. Repository units always get `CODEBASES.md`. Add [BLOCKCHAIN-AND-PAYMENTS.md](BLOCKCHAIN-AND-PAYMENTS.md) when a unit signs for a blockchain account, checks signatures on-chain, or pays or charges through x402. Select a companion because discovery found its subject, not because a word appears.
 - `prior_status`: `none`, `new`, or the unit's status in the prior run.
 
 ### Unit states
