@@ -112,6 +112,7 @@ skills/migrate-post-quantum/
   DISCOVERY.md INVENTORY.md VALIDATION-AND-REPORTING.md REMEDIATION.md ORCHESTRATION.md
   ALGORITHMS.md                 classification, severity bands, migration targets, sources
   CODEBASES.md INFRASTRUCTURE.md IDENTITY-AND-SIGNING.md DEPENDENCIES.md VENDORS.md CORPORATE-SYSTEMS.md
+  BLOCKCHAIN-AND-PAYMENTS.md
   templates/                    unit brief, strategy, vendor questionnaire, report, remediation plan, memo, chat summary
   findings-schema.json crypto-patterns.json
   scan-crypto.cjs validate-findings.cjs validate-coverage-ledger.cjs

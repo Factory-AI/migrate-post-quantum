@@ -48,7 +48,7 @@ Algorithm names or numeric identifiers stored in databases, files, message heade
 Public keys, certificates and trust stores committed to the repository or compiled into the product, including update-verification keys. Record the algorithm and what trusts it. A committed private key is a separate, urgent problem: record its path, do not open it, and tell the human.
 
 **Blockchain and wallet code**
-secp256k1 and Ed25519 signatures fixed by an external network. Record them; the migration target is decided by that network, so the approach is usually `wait_for_ecosystem`.
+secp256k1 and Ed25519 signatures fixed by an external network. Record them; the migration target is decided by that network, so the approach is usually `wait_for_ecosystem`. Some networks already accept a post-quantum account key, so check first: see [BLOCKCHAIN-AND-PAYMENTS.md](BLOCKCHAIN-AND-PAYMENTS.md).
 
 ## Universal moves (apply across the above)
 

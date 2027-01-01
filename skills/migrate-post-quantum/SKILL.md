@@ -259,7 +259,7 @@ And if the requirement is already met, the right change is no change: show the e
 **Audit, thorough path (opt-in)**
 
 1. **Discovery**: map the organization across five areas, build the scope map and the coverage ledger with a unit for each repository, system and vendor group. [DISCOVERY.md](DISCOVERY.md)
-2. **Inventory**: one agent per unit finds and classifies cryptographic uses; a coverage critic looks for gaps. [INVENTORY.md](INVENTORY.md), with the companions [CODEBASES.md](CODEBASES.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [IDENTITY-AND-SIGNING.md](IDENTITY-AND-SIGNING.md), [DEPENDENCIES.md](DEPENDENCIES.md), [VENDORS.md](VENDORS.md) and [CORPORATE-SYSTEMS.md](CORPORATE-SYSTEMS.md)
+2. **Inventory**: one agent per unit finds and classifies cryptographic uses; a coverage critic looks for gaps. [INVENTORY.md](INVENTORY.md), with the companions [CODEBASES.md](CODEBASES.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [IDENTITY-AND-SIGNING.md](IDENTITY-AND-SIGNING.md), [DEPENDENCIES.md](DEPENDENCIES.md), [VENDORS.md](VENDORS.md), [CORPORATE-SYSTEMS.md](CORPORATE-SYSTEMS.md) and [BLOCKCHAIN-AND-PAYMENTS.md](BLOCKCHAIN-AND-PAYMENTS.md)
 3. **Verification**: fresh agents try to disprove the records. [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md)
 4. **Consolidation**: merge to one record per distinct fact, settle conflicts, validate, export the CBOM.
 5. **Reporting**: as above.
